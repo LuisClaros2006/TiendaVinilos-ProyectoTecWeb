@@ -26,6 +26,7 @@ namespace VinylStore.Api
             builder.Services.AddScoped(typeof(IBaseRepository<>),typeof(BaseRepository<>));
             builder.Services.AddScoped<ISaleRepository, SaleRepository>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 
             // IServices y Services
             builder.Services.AddScoped<ICustomerService, CustomerService>();
@@ -35,6 +36,7 @@ namespace VinylStore.Api
             builder.Services.AddScoped<IVinylService, VinylService>();
             builder.Services.AddScoped<IEmployeeService, EmployeeService>();
             builder.Services.AddScoped<ISaleService, SaleService>();
+            builder.Services.AddScoped<IInventoryService, InventoryService>();
 
             // builder.Services.AddControllers();
             builder.Services.AddControllers(options =>
@@ -75,6 +77,11 @@ namespace VinylStore.Api
 
             builder.Services.AddScoped<SaleDtoValidator>();
             builder.Services.AddScoped<CrearSaleDtoValidator>();
+
+            builder.Services.AddScoped<OperacionInventarioDtoValidator>();
+            builder.Services.AddScoped<InventarioInicialDtoValidator>();
+            builder.Services.AddScoped<RestockInventarioDtoValidator>();
+            builder.Services.AddScoped<AjusteInventarioDtoValidator>();
 
             var app = builder.Build();
 
