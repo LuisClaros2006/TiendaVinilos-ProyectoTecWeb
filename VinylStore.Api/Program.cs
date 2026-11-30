@@ -38,6 +38,13 @@ namespace VinylStore.Api
             builder.Services.AddScoped<ISaleService, SaleService>();
             builder.Services.AddScoped<IInventoryService, InventoryService>();
 
+            // Dapper
+            builder.Services.AddSingleton<IDbConnectionFactory,DbConnectionFactory>();
+            builder.Services.AddScoped<IDapperContext,DapperContext>();
+
+            builder.Services.AddScoped<IInventoryDapperRepository,InventoryDapperRepository>();
+            builder.Services.AddScoped<IInventoryDapperService,InventoryDapperService>();
+
             // builder.Services.AddControllers();
             builder.Services.AddControllers(options =>
             {
