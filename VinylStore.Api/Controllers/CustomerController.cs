@@ -7,6 +7,7 @@ using VinylStore.Core.Entities;
 using VinylStore.Core.Exceptions;
 using VinylStore.Services.Interfaces;
 using VinylStore.Services.Validators;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VinylStore.Api.Controllers
 {
@@ -34,6 +35,7 @@ namespace VinylStore.Api.Controllers
         #region Dto-AutoMapper
 
         // Consultar todos los clientes
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper")]
         public async Task<IActionResult> GetCustomersDtoMapper()
         {
@@ -49,6 +51,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Consultar un cliente por ID
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/{id}")]
         public async Task<IActionResult> GetCustomerByIdDtoMapper(int id)
         {
@@ -69,6 +72,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Registrar cliente
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpPost("dto/mapper")]
         public async Task<IActionResult> InsertCustomerDtoMapper(
             [FromBody] CustomerDto customerDto)
@@ -100,6 +104,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Actualizar cliente
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpPut("dto/mapper/{id}")]
         public async Task<IActionResult> UpdateCustomerDtoMapper(
             int id,
@@ -145,6 +150,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Desactivar cliente
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpPatch("dto/mapper/{id}/deactivate")]
         public async Task<IActionResult> DeactivateCustomerDtoMapper(int id)
         {

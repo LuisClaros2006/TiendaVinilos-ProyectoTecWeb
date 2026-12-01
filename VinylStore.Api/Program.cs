@@ -7,6 +7,11 @@ using VinylStore.Services.Interfaces;
 using VinylStore.Services.Services;
 using VinylStore.Services.Validators;
 using VinylStore.Api.Filters;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
+using System.Text;
+
 
 namespace VinylStore.Api
 {
@@ -23,7 +28,7 @@ namespace VinylStore.Api
             #endregion
 
             // Add services to the container.
-            builder.Services.AddScoped(typeof(IBaseRepository<>),typeof(BaseRepository<>));
+            builder.Services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
             builder.Services.AddScoped<ISaleRepository, SaleRepository>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
@@ -39,11 +44,16 @@ namespace VinylStore.Api
             builder.Services.AddScoped<IInventoryService, InventoryService>();
 
             // Dapper
-            builder.Services.AddSingleton<IDbConnectionFactory,DbConnectionFactory>();
-            builder.Services.AddScoped<IDapperContext,DapperContext>();
+            builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
+            builder.Services.AddScoped<IDapperContext, DapperContext>();
 
-            builder.Services.AddScoped<IInventoryDapperRepository,InventoryDapperRepository>();
-            builder.Services.AddScoped<IInventoryDapperService,InventoryDapperService>();
+            builder.Services.AddScoped<IInventoryDapperRepository, InventoryDapperRepository>();
+            builder.Services.AddScoped<IInventoryDapperService, InventoryDapperService>();
+
+            // JWT - Autenticación de empleados
+            builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddSingleton<IPasswordService, PasswordService>();
 
             // builder.Services.AddControllers();
             builder.Services.AddControllers(options =>
@@ -61,7 +71,7 @@ namespace VinylStore.Api
             builder.Services.AddScoped<CustomerDtoValidator>();
             builder.Services.AddScoped<CrearCustomerDtoValidator>();
             builder.Services.AddScoped<ActualizarCustomerDtoValidator>();
-            
+
             builder.Services.AddScoped<ArtistDtoValidator>();
             builder.Services.AddScoped<CrearArtistDtoValidator>();
             builder.Services.AddScoped<ActualizarArtistDtoValidator>();
@@ -90,6 +100,65 @@ namespace VinylStore.Api
             builder.Services.AddScoped<RestockInventarioDtoValidator>();
             builder.Services.AddScoped<AjusteInventarioDtoValidator>();
 
+            // Configuración JWT
+            var jwtSecret =
+                builder.Configuration["Authentication:SecretKey"]
+                ?? throw new InvalidOperationException(
+                    "Falta Authentication:SecretKey.");
+
+            var jwtIssuer =
+                builder.Configuration["Authentication:Issuer"]
+                ?? throw new InvalidOperationException(
+                    "Falta Authentication:Issuer.");
+
+            var jwtAudience =
+                builder.Configuration["Authentication:Audience"]
+                ?? throw new InvalidOperationException(
+                    "Falta Authentication:Audience.");
+
+            var jwtExpiration =
+                builder.Configuration.GetValue<int>(
+                    "Authentication:ExpirationMinutes", 30);
+
+            if (Encoding.UTF8.GetByteCount(jwtSecret) < 32 ||
+                jwtExpiration < 1 ||
+                jwtExpiration > 1440)
+            {
+                throw new InvalidOperationException(
+                    "La configuración JWT es inválida.");
+            }
+
+            builder.Services
+                .AddAuthentication(
+                    JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.MapInboundClaims = false;
+
+                    options.TokenValidationParameters =
+                        new TokenValidationParameters
+                        {
+                            ValidateIssuer = true,
+                            ValidateAudience = true,
+                            ValidateLifetime = true,
+                            ValidateIssuerSigningKey = true,
+
+                            ValidIssuer = jwtIssuer,
+                            ValidAudience = jwtAudience,
+
+                            IssuerSigningKey =
+                                new SymmetricSecurityKey(
+                                    Encoding.UTF8.GetBytes(jwtSecret)),
+
+                            NameClaimType = ClaimTypes.Name,
+                            RoleClaimType = ClaimTypes.Role,
+
+                            ClockSkew = TimeSpan.Zero
+                        };
+                });
+
+            builder.Services.AddAuthorization();
+
             var app = builder.Build();
 
             app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -102,6 +171,8 @@ namespace VinylStore.Api
 
             app.UseHttpsRedirection();
 
+            // app.UseAuthorization();
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();

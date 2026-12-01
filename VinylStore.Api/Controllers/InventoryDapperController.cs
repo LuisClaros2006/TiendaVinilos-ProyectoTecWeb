@@ -1,6 +1,6 @@
-
 using Microsoft.AspNetCore.Mvc;
 using VinylStore.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VinylStore.Api.Controllers
 {
@@ -16,6 +16,7 @@ namespace VinylStore.Api.Controllers
             _service = service;
         }
 
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("stock")]
         public async Task<IActionResult> GetStock(
             [FromQuery] int limit = 10,

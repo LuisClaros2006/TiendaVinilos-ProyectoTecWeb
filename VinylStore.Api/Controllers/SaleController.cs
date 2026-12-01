@@ -8,6 +8,7 @@ using VinylStore.Core.Entities;
 using VinylStore.Core.Exceptions;
 using VinylStore.Services.Interfaces;
 using VinylStore.Services.Validators;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VinylStore.Api.Controllers
 {
@@ -32,6 +33,7 @@ namespace VinylStore.Api.Controllers
         #region Dto-AutoMapper
 
         // Consultar todas las ventas
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper")]
         public async Task<IActionResult> GetSalesDtoMapper()
         {
@@ -45,6 +47,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Consultar una venta por ID
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/{id}")]
         public async Task<IActionResult> GetSaleByIdDtoMapper(int id)
         {
@@ -69,6 +72,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Registrar una nueva venta
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpPost("dto/mapper")]
         public async Task<IActionResult> InsertSaleDtoMapper(
             [FromBody] SaleDto saleDto)
@@ -104,6 +108,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Cancelar una venta
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpPatch("dto/mapper/{id}/cancel")]
         public async Task<IActionResult> CancelSaleDtoMapper(int id)
         {
