@@ -8,6 +8,7 @@ using VinylStore.Core.Entities;
 using VinylStore.Core.Exceptions;
 using VinylStore.Services.Interfaces;
 using VinylStore.Services.Validators;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VinylStore.Api.Controllers
 {
@@ -35,6 +36,7 @@ namespace VinylStore.Api.Controllers
         #region Dto-AutoMapper
 
         // Consultar todos los álbumes
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper")]
         public async Task<IActionResult> GetAlbumsDtoMapper()
         {
@@ -46,6 +48,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Consultar álbum por ID
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/{id}")]
         public async Task<IActionResult> GetAlbumByIdDtoMapper(int id)
         {
@@ -64,6 +67,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Registrar álbum
+        [Authorize(Roles = "ADMIN")]
         [HttpPost("dto/mapper")]
         public async Task<IActionResult> InsertAlbumDtoMapper(
             [FromBody] AlbumDto albumDto)
@@ -95,6 +99,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Actualizar álbum
+        [Authorize(Roles = "ADMIN")]
         [HttpPut("dto/mapper/{id}")]
         public async Task<IActionResult> UpdateAlbumDtoMapper(
             int id,
@@ -140,6 +145,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Eliminar álbum
+        [Authorize(Roles = "ADMIN")]
         [HttpDelete("dto/mapper/{id}")]
         public async Task<IActionResult> DeleteAlbumDtoMapper(int id)
         {

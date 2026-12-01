@@ -8,6 +8,7 @@ using VinylStore.Core.Entities;
 using VinylStore.Core.Exceptions;
 using VinylStore.Services.Interfaces;
 using VinylStore.Services.Validators;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VinylStore.Api.Controllers
 {
@@ -35,6 +36,7 @@ namespace VinylStore.Api.Controllers
         #region Dto-AutoMapper
 
         // Consultar todos los géneros
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper")]
         public async Task<IActionResult> GetGenresDtoMapper()
         {
@@ -46,6 +48,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Consultar género por ID
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/{id}")]
         public async Task<IActionResult> GetGenreByIdDtoMapper(int id)
         {
@@ -64,6 +67,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Registrar género
+        [Authorize(Roles = "ADMIN")]
         [HttpPost("dto/mapper")]
         public async Task<IActionResult> InsertGenreDtoMapper(
             [FromBody] GenreDto genreDto)
@@ -95,6 +99,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Actualizar género
+        [Authorize(Roles = "ADMIN")]
         [HttpPut("dto/mapper/{id}")]
         public async Task<IActionResult> UpdateGenreDtoMapper(
             int id,
@@ -140,6 +145,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Eliminar género
+        [Authorize(Roles = "ADMIN")]
         [HttpDelete("dto/mapper/{id}")]
         public async Task<IActionResult> DeleteGenreDtoMapper(int id)
         {

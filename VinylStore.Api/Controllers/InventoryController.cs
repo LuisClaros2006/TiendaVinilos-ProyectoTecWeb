@@ -7,6 +7,7 @@ using VinylStore.Core.Entities;
 using VinylStore.Core.Exceptions;
 using VinylStore.Services.Interfaces;
 using VinylStore.Services.Validators;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VinylStore.Api.Controllers
 {
@@ -37,6 +38,7 @@ namespace VinylStore.Api.Controllers
         #region Dto-AutoMapper
 
         // Consultar existencias generales
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/stock")]
         public async Task<IActionResult> GetAllStockDtoMapper()
         {
@@ -51,6 +53,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Consultar existencias por vinilo
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/stock/{vinylId:int}")]
         public async Task<IActionResult> GetStockByIdDtoMapper(
             int vinylId)
@@ -72,6 +75,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Consultar historial general
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/movements")]
         public async Task<IActionResult> GetAllMovementsDtoMapper()
         {
@@ -86,6 +90,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Consultar historial de un vinilo
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/movements/vinyl/{vinylId:int}")]
         public async Task<IActionResult> GetMovementsByVinylDtoMapper(
             int vinylId)
@@ -101,6 +106,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Consultar movimiento por ID
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpGet("dto/mapper/movements/{id:int}")]
         public async Task<IActionResult> GetMovementByIdDtoMapper(
             int id)
@@ -122,6 +128,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Registrar inventario inicial
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpPost("dto/mapper/initial")]
         public async Task<IActionResult> RegisterInitialDtoMapper(
             [FromBody] InventoryOperationDto operation)
@@ -144,6 +151,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Registrar reposición
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpPost("dto/mapper/restock")]
         public async Task<IActionResult> RegisterRestockDtoMapper(
             [FromBody] InventoryOperationDto operation)
@@ -166,6 +174,7 @@ namespace VinylStore.Api.Controllers
         }
 
         // Registrar ajuste
+        [Authorize(Roles = "ADMIN,EMPLOYEE")]
         [HttpPost("dto/mapper/adjustment")]
         public async Task<IActionResult> RegisterAdjustmentDtoMapper(
             [FromBody] InventoryOperationDto operation)
